@@ -50,8 +50,21 @@ server/  Express + Prisma + zod
   src/importers/ OFX, CSV (Nubank e genérico), deduplicação
   src/lib/       dinheiro, datas, fatura/parcelas, categorização
   tests/         vitest (unidade + integração com o banco)
-web/     React + Vite + TanStack Query + Tailwind + Recharts
+web/     React + Vite + TanStack Query + Tailwind CSS v4 + Recharts
+  src/app/                 rotas, proteção de rotas (RequireAuth/GuestOnly) e providers
+  src/components/ui/       componentes base: Button, Card, Input, Modal, Money, Badge…
+  src/components/layout/   menu lateral, topo no celular e layout das páginas
+  src/features/<tela>/     uma pasta por tela (auth, dashboard, transactions, invoices,
+                           budgets, import, accounts, categories), com a página e seus
+                           componentes em components/
+  src/hooks/               acesso à API com TanStack Query (useAccounts, useTransactions…)
+  src/services/api.ts      cliente fetch
+  src/lib/                 formatação (R$, datas) e cn() para classes Tailwind
+  src/types/               tipos compartilhados
+  src/styles/index.css     tema Tailwind (@theme: cores, fontes) e utilitários
 ```
+
+O alias `@/` aponta para `web/src`. Ao criar uma tela nova, adicione a rota em `src/app/App.tsx`, o item em `src/components/layout/navigation.ts` e o redirecionamento em `netlify.toml`.
 
 ## Deploy no Netlify
 

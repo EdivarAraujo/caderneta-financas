@@ -2,7 +2,7 @@
  * Cria um usuário de demonstração com contas, cartões e alguns meses de transações.
  * Login: demo@financas.local / demo12345
  */
-import { Prisma, PrismaClient } from '@prisma/client';
+import { Prisma } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import { randomUUID } from 'node:crypto';
 import { categorize } from '../src/lib/categorize';
@@ -10,7 +10,7 @@ import { addMonthsToKey, currentMonthKey, dayInMonth } from '../src/lib/dates';
 import { planInstallments } from '../src/lib/installments';
 import { createDefaults } from '../src/modules/auth/defaults';
 
-const prisma = new PrismaClient();
+import { prisma } from '../src/lib/prisma';
 const EMAIL = 'demo@financas.local';
 
 async function main() {

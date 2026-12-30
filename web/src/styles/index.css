@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+/* Tema "caderneta": papel, tinta, verde-garrafa (receita) e terracota (despesa) */
+@theme {
+  --color-paper: #f3ede2;
+  --color-sheet: #fbf8f2;
+  --color-ink: #1b1a17;
+  --color-ink-soft: #5e584d;
+  --color-ink-faint: #8f877a;
+  --color-line: #ddd4c4;
+  --color-income: #1f5e4a;
+  --color-income-soft: #dfeae3;
+  --color-expense: #b4462a;
+  --color-expense-soft: #f3e0d8;
+  --color-warn: #c99227;
+  --color-warn-ink: #8a6416;
+  --color-warn-soft: #f5ead0;
+  --color-blue: #2b4c6f;
+
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Instrument Sans", "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", Consolas, monospace;
+
+  --shadow-sheet: 0 1px 0 #fff inset, 0 10px 30px -18px rgb(60 45 20 / 0.35);
+
+  --animate-rise: rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
+/* Números com largura fixa (valores alinhados em colunas) */
+@utility num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* Linhas de livro-caixa nas tabelas */
+@utility ledger {
+  & tbody tr { border-bottom: 1px solid var(--color-line); }
+  & tbody tr:hover { background: color-mix(in srgb, var(--color-warn-soft) 55%, transparent); }
+}
+
+/* Filhos entram em sequência (animação de entrada da página) */
+@utility stagger {
+  & > * { animation: var(--animate-rise); }
+  & > *:nth-child(2) { animation-delay: 60ms; }
+  & > *:nth-child(3) { animation-delay: 120ms; }
+  & > *:nth-child(4) { animation-delay: 180ms; }
+  & > *:nth-child(5) { animation-delay: 240ms; }
+  & > *:nth-child(6) { animation-delay: 300ms; }
+}
+
+@layer base {
+  html, body, #root { min-height: 100%; }
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+    /* grão de papel */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.3 0 0 0 0 0.22 0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  input, select, textarea { font: inherit; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
