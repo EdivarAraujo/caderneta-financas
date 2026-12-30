@@ -1,0 +1,58 @@
+[build]
+  command = "npm run build -w web"
+  publish = "web/dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[functions]
+  node_bundler = "esbuild"
+  # o Prisma precisa do engine nativo (Linux) junto da função
+  external_node_modules = ["@prisma/client"]
+  included_files = [
+    "node_modules/.prisma/client/*.js",
+    "node_modules/.prisma/client/*.json",
+    "node_modules/.prisma/client/schema.prisma",
+    "node_modules/.prisma/client/libquery_engine-rhel-openssl-3.0.x.so.node",
+    "!node_modules/.prisma/client/*windows*",
+    "!node_modules/@prisma/client/runtime/*wasm*",
+    "!node_modules/@prisma/client/runtime/*edge*",
+    "!node_modules/@prisma/client/runtime/*react-native*",
+    "!node_modules/typescript/**",
+  ]
+
+# /api/* é atendido pela função (config.path em netlify/functions/api.ts).
+# Não use um "/*" genérico aqui: ele capturaria /api/* antes da função.
+# Cada página do React é reescrita para o index.html:
+[[redirects]]
+  from = "/login"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/cadastro"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/transacoes"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/faturas"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/orcamentos"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/importar"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/contas"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/categorias"
+  to = "/index.html"
+  status = 200

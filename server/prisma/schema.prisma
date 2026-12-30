@@ -1,0 +1,147 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AccountType {
+  CHECKING
+  WALLET
+  CREDIT_CARD
+}
+
+/// TRANSFER = movimentações entre contas (ex.: pagamento de fatura), fora dos relatórios
+enum CategoryKind {
+  EXPENSE
+  INCOME
+  TRANSFER
+}
+
+model User {
+  id           String         @id @default(cuid())
+  name         String
+  email        String         @unique
+  passwordHash String
+  createdAt    DateTime       @default(now())
+  accounts     Account[]
+  categories   Category[]
+  rules        CategoryRule[]
+  budgets      Budget[]
+  transactions Transaction[]
+  imports      ImportBatch[]
+}
+
+model Account {
+  id           String        @id @default(cuid())
+  userId       String
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name         String
+  type         AccountType
+  institution  String?
+  color        String        @default("#1F5E4A")
+  closingDay   Int?
+  dueDay       Int?
+  createdAt    DateTime      @default(now())
+  transactions Transaction[]
+  invoices     Invoice[]
+  imports      ImportBatch[]
+
+  @@index([userId])
+}
+
+model Category {
+  id           String         @id @default(cuid())
+  userId       String
+  user         User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name         String
+  kind         CategoryKind
+  color        String         @default("#8A8172")
+  transactions Transaction[]
+  rules        CategoryRule[]
+  budgets      Budget[]
+
+  @@unique([userId, name, kind])
+}
+
+model CategoryRule {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pattern    String
+  categoryId String
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  priority   Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  @@index([userId])
+}
+
+/// amountCents: negativo = saída (despesa), positivo = entrada (receita)
+model Transaction {
+  id                String       @id @default(cuid())
+  userId            String
+  user              User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accountId         String
+  account           Account      @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  categoryId        String?
+  category          Category?    @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  date              DateTime     @db.Date
+  description       String
+  amountCents       Int
+  invoiceMonth      String?
+  installmentNumber Int?
+  installmentTotal  Int?
+  groupId           String?
+  externalId        String?
+  hash              String
+  notes             String?
+  importBatchId     String?
+  importBatch       ImportBatch? @relation(fields: [importBatchId], references: [id], onDelete: SetNull)
+  createdAt         DateTime     @default(now())
+
+  @@unique([accountId, hash])
+  @@index([userId, date])
+  @@index([accountId, invoiceMonth])
+}
+
+model Budget {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  categoryId  String
+  category    Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  month       String
+  limitCents  Int
+
+  @@unique([categoryId, month])
+  @@index([userId, month])
+}
+
+/// Registro de pagamento de fatura; aberta/fechada é calculado pelas datas
+model Invoice {
+  id        String   @id @default(cuid())
+  accountId String
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  month     String
+  paidAt    DateTime
+
+  @@unique([accountId, month])
+}
+
+model ImportBatch {
+  id            String        @id @default(cuid())
+  userId        String
+  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accountId     String
+  account       Account       @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  fileName      String
+  format        String
+  importedCount Int
+  skippedCount  Int
+  createdAt     DateTime      @default(now())
+  transactions  Transaction[]
+}

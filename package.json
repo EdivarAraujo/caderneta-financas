@@ -1,0 +1,27 @@
+{
+  "name": "financas",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": [
+    "server",
+    "web"
+  ],
+  "scripts": {
+    "dev": "concurrently -n server,web -c green,cyan \"npm run dev -w server\" \"npm run dev -w web\"",
+    "build": "npm run build -w server && npm run build -w web",
+    "test": "npm run test -w server",
+    "db:up": "docker compose up -d",
+    "db:migrate": "npm run db:migrate -w server",
+    "db:seed": "npm run db:seed -w server",
+    "db:sync-netlify": "node scripts/sync-netlify-migrations.mjs",
+    "deploy": "netlify deploy --build --prod"
+  },
+  "devDependencies": {
+    "@netlify/functions": "^7.1.1",
+    "concurrently": "^9.1.2",
+    "netlify-cli": "^27.33.0"
+  },
+  "dependencies": {
+    "@netlify/database": "^2.0.6"
+  }
+}
